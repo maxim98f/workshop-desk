@@ -1,0 +1,30 @@
+<Window x:Class="WorkshopApp.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Workshop Desk — Вход" Height="560" Width="880"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="#F3F7F8" FontFamily="Segoe UI">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="#203B55">
+            <Grid Margin="46">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="WORKSHOP&#10;DESK" FontSize="43" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Учёт оборудования и ремонтов" Margin="0,18,0,0" FontSize="17" Foreground="#C5D8E5"/>
+                    <Border Height="4" Width="64" Background="#20B7A7" HorizontalAlignment="Left" Margin="0,26,0,0"/>
+                    <TextBlock Text="Меньше хаоса — больше исправной техники." Margin="0,22,0,0" FontSize="14" Foreground="#C5D8E5"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="52,28">
+            <TextBlock Text="Добро пожаловать" FontSize="27" FontWeight="SemiBold" Foreground="#182838"/>
+            <TextBlock Text="Войдите в рабочую систему мастерской" Margin="0,8,0,28" Foreground="#617382"/>
+            <TextBlock Text="Логин" Margin="0,0,0,6" FontWeight="SemiBold"/>
+            <TextBox x:Name="LoginInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center"/>
+            <TextBlock Text="Пароль" Margin="0,18,0,6" FontWeight="SemiBold"/>
+            <PasswordBox x:Name="PasswordInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center" KeyDown="PasswordInput_KeyDown"/>
+            <Button x:Name="SignInButton" Content="Войти в систему" Height="46" Margin="0,24,0,0" Click="SignInButton_Click"/>
+            <TextBlock Text="Демо: admin / admin123    •    master / master123" Margin="0,19,0,0" Foreground="#617382" FontSize="12" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Grid>
+</Window>
