@@ -66,6 +66,15 @@ public static class Ui
             CanUserAddRows = false, SelectionMode = DataGridSelectionMode.Single, HeadersVisibility = DataGridHeadersVisibility.Column,
             RowBackground = Brushes.White, AlternatingRowBackground = Brush("#F1F7F7"), GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
             BorderThickness = new Thickness(0), Margin = new Thickness(0, 8, 0, 8), FontSize = 13 };
+        grid.AutoGeneratingColumn += (_, e) =>
+        {
+            if (e.PropertyName is "Инвентарный_номер" or "№" or "Логин" && e.Column is DataGridTextColumn textColumn)
+            {
+                var style = new Style(typeof(TextBlock));
+                style.Setters.Add(new Setter(TextBlock.FontFamilyProperty, new FontFamily("Consolas")));
+                textColumn.ElementStyle = style;
+            }
+        };
         return grid;
     }
 
