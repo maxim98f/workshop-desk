@@ -27,7 +27,7 @@
             <TextBlock Text="Добро пожаловать" FontSize="27" FontWeight="SemiBold" Foreground="#E6EEF3"/>
             <TextBlock Text="Войдите в рабочую систему мастерской" Margin="0,8,0,28" Foreground="#9AAEBB"/>
             <TextBlock Text="Логин" Margin="0,0,0,6" FontWeight="SemiBold"/>
-            <TextBox x:Name="LoginInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center" BorderThickness="1"/>
+            <TextBox x:Name="LoginInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center" BorderThickness="1" KeyDown="LoginInput_KeyDown"/>
             <TextBlock Text="Пароль" Margin="0,18,0,6" FontWeight="SemiBold"/>
             <PasswordBox x:Name="PasswordInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center" BorderThickness="1" KeyDown="PasswordInput_KeyDown"/>
             <Button x:Name="SignInButton" Content="Войти в систему" Height="46" Margin="0,24,0,0" Background="#37C8B2" Foreground="#09231F" Click="SignInButton_Click"/>
