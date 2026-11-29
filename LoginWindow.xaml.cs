@@ -42,6 +42,8 @@ public partial class LoginWindow : Window
         using var reader = cmd.ExecuteReader();
         if (!reader.Read() || !Database.VerifyPassword(PasswordInput.Password, reader.GetString(1)))
         {
+            PasswordInput.Clear();
+            PasswordInput.Focus();
             MessageBox.Show("Неверный логин или пароль, либо учётная запись отключена.", "Вход не выполнен", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
