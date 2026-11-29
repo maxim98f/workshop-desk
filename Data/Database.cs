@@ -59,6 +59,13 @@ public static class Database
             SeedRequests(db);
             Log(db, 1, "Инициализация", "Созданы демонстрационные данные");
         }
+
+        Execute(db, """
+            INSERT OR IGNORE INTO categories(name) VALUES
+            ('Ноутбук'),('Системный блок'),('Монитор'),('Периферия'),('Сеть'),
+            ('Принтеры'),('Сканеры'),('Проекторы'),('Серверное оборудование'),('Оргтехника')
+            """);
+        SeedEquipment(db);
     }
 
     public static void Execute(SqliteConnection db, string sql, params (string Name, object? Value)[] parameters)
@@ -98,20 +105,41 @@ public static class Database
             ("$l", login), ("$p", HashPassword(password)), ("$n", name), ("$r", role));
     private static void SeedEquipment(SqliteConnection db)
     {
-        string[] names = ["Lenovo IdeaPad 3","HP ProBook 450","ASUS VivoBook 15","Acer Aspire 5","Dell Latitude 5420",
+        string[] names =
+        [
+            "Lenovo IdeaPad 3","HP ProBook 450","ASUS VivoBook 15","Acer Aspire 5","Dell Latitude 5420",
             "ПК Office-01","ПК Office-02","ПК Gaming-01","ПК Home-01","ПК Design-01","Samsung S24R350","AOC 24G2",
             "LG 27UL500","Dell P2419H","Philips 243V","Клавиатура Logitech K120","Мышь A4Tech","Принтер HP LaserJet",
             "Роутер TP-Link AX10","ИБП APC 650","MSI Modern 14","MacBook Air M1","Xerox WorkCentre","Монитор BenQ",
-            "ПК Office-03","Ноутбук Huawei MateBook","Сканер Canon LiDE","Коммутатор Cisco 8p","Ноутбук Dell Vostro","ПК бухгалтерии"];
+            "ПК Office-03","Ноутбук Huawei MateBook","Сканер Canon LiDE","Коммутатор Cisco 8p","Ноутбук Dell Vostro","ПК бухгалтерии",
+            "Ноутбук Lenovo ThinkPad T14","Ноутбук ASUS ROG Zephyrus","Ноутбук HP EliteBook 840","Ноутбук Acer Swift 3","Ноутбук Dell XPS 13",
+            "ПК рабочей станции CAD","ПК монтажной станции","ПК терминала кассира","ПК учебного класса","ПК архива документов",
+            "Монитор LG UltraFine","Монитор Samsung Odyssey","Монитор Dell UltraSharp","Монитор AOC Q27G2","Монитор Philips Evnia",
+            "Принтер Brother HL-L2350","МФУ Canon i-SENSYS","МФУ Xerox VersaLink","Лазерный принтер Kyocera ECOSYS","Фотопринтер Epson L805",
+            "Сканер Epson Perfection","Сканер Fujitsu fi-7160","Сканер Canon DR-C225","Сканер планшетный HP ScanJet","Сканер Kodak i2900",
+            "Проектор Epson EB-X49","Проектор BenQ MX550","Проектор Sony VPL-DX221","Интерактивная панель Samsung Flip","Проектор ViewSonic PA503S",
+            "Сервер HP ProLiant DL380","Сервер Dell PowerEdge R740","Сетевой NAS Synology DS920","Сетевой коммутатор Cisco 24p","Маршрутизатор MikroTik RB4011",
+            "Шредер Fellowes 225i","Ламинатор Fellowes Saturn","Бумагорезатель Dahle 502","Плоттер HP DesignJet","Нарезчик визиток Xyron"
+        ];
+        string[] categories =
+        [
+            "Ноутбук","Ноутбук","Ноутбук","Ноутбук","Ноутбук",
+            "Системный блок","Системный блок","Системный блок","Системный блок","Системный блок",
+            "Монитор","Монитор","Монитор","Монитор","Монитор","Периферия","Периферия","Принтеры",
+            "Сеть","Оргтехника","Ноутбук","Ноутбук","Принтеры","Монитор","Системный блок","Ноутбук","Сканеры","Сеть","Ноутбук","Системный блок",
+            "Ноутбук","Ноутбук","Ноутбук","Ноутбук","Ноутбук","Системный блок","Системный блок","Системный блок","Системный блок","Системный блок",
+            "Монитор","Монитор","Монитор","Монитор","Монитор","Принтеры","Принтеры","Принтеры","Принтеры","Принтеры",
+            "Сканеры","Сканеры","Сканеры","Сканеры","Сканеры","Проекторы","Проекторы","Проекторы","Проекторы","Проекторы",
+            "Серверное оборудование","Серверное оборудование","Серверное оборудование","Сеть","Сеть","Оргтехника","Оргтехника","Оргтехника","Оргтехника","Оргтехника"
+        ];
         for (int i = 0; i < names.Length; i++)
         {
-            var category = i < 5 || i is 20 or 21 or 25 or 28 ? 1 : i is 5 or 6 or 7 or 8 or 9 or 24 or 29 ? 2 :
-                i is 10 or 11 or 12 or 13 or 14 or 23 ? 3 : i is 18 or 27 ? 5 : 4;
-            Execute(db, "INSERT INTO equipment(inventory_no,name,category_id,owner,phone,received_at,status,notes) VALUES($i,$n,$c,$o,$p,$d,$s,$x)",
-                ("$i", $"WS-{2026}{i + 1:000}"), ("$n", names[i]), ("$c", category),
+            Execute(db, "INSERT OR IGNORE INTO equipment(inventory_no,name,category_id,owner,phone,received_at,status,notes) VALUES($i,$n,(SELECT id FROM categories WHERE name=$c),$o,$p,$d,$s,$x)",
+                ("$i", $"WS-{2026}{i + 1:000}"), ("$n", names[i]), ("$c", categories[i]),
                 ("$o", $"Клиент {i + 1}"), ("$p", $"+7 (900) 000-{i + 1:0000}"),
                 ("$d", DateTime.Today.AddDays(-i).ToString("yyyy-MM-dd")),
-                ("$s", i % 4 == 0 ? "В ремонте" : "На складе"), ("$x", i % 3 == 0 ? "Демонстрационная запись" : ""));
+                ("$s", i % 4 == 0 ? "В ремонте" : i % 7 == 0 ? "Готово" : "На складе"),
+                ("$x", i % 3 == 0 ? "Демонстрационная запись для расчётной базы" : "Добавлено в расширенный каталог"));
         }
     }
     private static void SeedRequests(SqliteConnection db)

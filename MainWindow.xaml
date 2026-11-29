@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Workshop Desk — Главная" Height="760" Width="1180"
         MinHeight="650" MinWidth="980" WindowStartupLocation="CenterScreen"
-        Background="#F3F7F8" FontFamily="Segoe UI">
+        Background="#111A22" FontFamily="Segoe UI">
     <Grid x:Name="RootGrid">
-        <Canvas x:Name="MotionCanvas" IsHitTestVisible="False" Opacity="0.22"/>
+        <Canvas x:Name="MotionCanvas" IsHitTestVisible="False" Opacity="0.13"/>
         <DockPanel Margin="28">
             <StackPanel DockPanel.Dock="Bottom" x:Name="FooterPanel" Margin="4,12,4,0"/>
             <ScrollViewer VerticalScrollBarVisibility="Auto">

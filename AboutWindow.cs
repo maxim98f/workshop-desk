@@ -29,12 +29,10 @@ public sealed class AboutWindow : Window
                 Ui.Text("Workshop Desk", 23, true, Ui.Navy),
                 Ui.Text("Настольная система для учёта техники, ремонта и работы сервисной мастерской.", 14),
                 Ui.Text("Стек: C# · WPF · SQLite. Пароли хранятся как PBKDF2-хэши с индивидуальной солью.", 13),
-                Ui.Text("Цветовая схема: тёмно-синий задаёт ощущение надёжности и контраст для рабочих данных; бирюзовый выделяет действия и статусные акценты; светлый фон снижает зрительную нагрузку. Segoe UI выбран за хорошую читаемость интерфейса на Windows.", 13),
-                Ui.Text("Демо-доступ: admin / admin123 (администратор), master / master123 (мастер). Смените демо-пароли перед реальной эксплуатацией.", 12, false, System.Windows.Media.Brushes.DimGray)
+                Ui.Text("Цветовая схема: графитовые поверхности уменьшают яркость интерфейса, а бирюзовые акценты выделяют важные действия. Segoe UI выбран за хорошую читаемость в Windows.", 13),
             }
         }));
-        content.Children.Add(Ui.Text("Контактные данные студента / автора проекта", 18, true));
-        content.Children.Add(Ui.Text("Укажите фактические ФИО и группу перед сдачей проекта.", 12, false, System.Windows.Media.Brushes.Gray));
+        content.Children.Add(Ui.Text("Укажите фактические ФИО и группу перед сдачей проекта.", 12, false, Ui.Muted));
         content.Children.Add(Ui.Text("ФИО", 12, true)); content.Children.Add(_student);
         content.Children.Add(Ui.Text("Группа", 12, true)); content.Children.Add(_group);
         var save = Ui.Button("Сохранить данные", Save, true); save.HorizontalAlignment = HorizontalAlignment.Left; content.Children.Add(save);

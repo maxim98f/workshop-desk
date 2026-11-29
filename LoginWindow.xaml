@@ -3,28 +3,35 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Workshop Desk — Вход" Height="560" Width="880"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
-        Background="#F3F7F8" FontFamily="Segoe UI">
+        Background="#111A22" FontFamily="Segoe UI">
     <Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Background="#203B55">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Margin="18" CornerRadius="18">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1B2D39" Offset="0"/>
+                    <GradientStop Color="#17443F" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
             <Grid Margin="46">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="WORKSHOP&#10;DESK" FontSize="43" FontWeight="Bold" Foreground="White"/>
-                    <TextBlock Text="Учёт оборудования и ремонтов" Margin="0,18,0,0" FontSize="17" Foreground="#C5D8E5"/>
-                    <Border Height="4" Width="64" Background="#20B7A7" HorizontalAlignment="Left" Margin="0,26,0,0"/>
-                    <TextBlock Text="Меньше хаоса — больше исправной техники." Margin="0,22,0,0" FontSize="14" Foreground="#C5D8E5"/>
+                    <TextBlock Text="WORKSHOP&#10;DESK" FontSize="43" FontWeight="Bold" Foreground="#E6EEF3"/>
+                    <TextBlock Text="Учёт и ремонт компьютерной техники" Margin="0,18,0,0" FontSize="17" Foreground="#B6C9D2"/>
+                    <Border Height="4" Width="64" Background="#37C8B2" HorizontalAlignment="Left" Margin="0,26,0,0" CornerRadius="2"/>
+                    <TextBlock Text="Меньше хаоса — больше исправной техники." Margin="0,22,0,0" FontSize="14" Foreground="#B6C9D2"/>
                 </StackPanel>
             </Grid>
         </Border>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="52,28">
-            <TextBlock Text="Добро пожаловать" FontSize="27" FontWeight="SemiBold" Foreground="#182838"/>
-            <TextBlock Text="Войдите в рабочую систему мастерской" Margin="0,8,0,28" Foreground="#617382"/>
+        <Border Grid.Column="1" Background="#1B2A36" BorderBrush="#354A57" BorderThickness="1" CornerRadius="18" Margin="0,18,18,18">
+        <StackPanel VerticalAlignment="Center" Margin="52,28">
+            <TextBlock Text="Добро пожаловать" FontSize="27" FontWeight="SemiBold" Foreground="#E6EEF3"/>
+            <TextBlock Text="Войдите в рабочую систему мастерской" Margin="0,8,0,28" Foreground="#9AAEBB"/>
             <TextBlock Text="Логин" Margin="0,0,0,6" FontWeight="SemiBold"/>
-            <TextBox x:Name="LoginInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center"/>
+            <TextBox x:Name="LoginInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center" BorderThickness="1"/>
             <TextBlock Text="Пароль" Margin="0,18,0,6" FontWeight="SemiBold"/>
-            <PasswordBox x:Name="PasswordInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center" KeyDown="PasswordInput_KeyDown"/>
-            <Button x:Name="SignInButton" Content="Войти в систему" Height="46" Margin="0,24,0,0" Click="SignInButton_Click"/>
-            <TextBlock Text="Демо: admin / admin123    •    master / master123" Margin="0,19,0,0" Foreground="#617382" FontSize="12" TextWrapping="Wrap"/>
+            <PasswordBox x:Name="PasswordInput" Height="42" Padding="10" FontSize="15" VerticalContentAlignment="Center" BorderThickness="1" KeyDown="PasswordInput_KeyDown"/>
+            <Button x:Name="SignInButton" Content="Войти в систему" Height="46" Margin="0,24,0,0" Background="#37C8B2" Foreground="#09231F" Click="SignInButton_Click"/>
         </StackPanel>
+        </Border>
     </Grid>
 </Window>

@@ -3,14 +3,47 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="LoginWindow.xaml">
     <Application.Resources>
-        <Color x:Key="Ink">#182838</Color>
-        <Color x:Key="Navy">#203B55</Color>
-        <Color x:Key="Teal">#149B91</Color>
-        <Color x:Key="Mint">#DDF4EE</Color>
-        <Color x:Key="Paper">#F3F7F8</Color>
-        <SolidColorBrush x:Key="InkBrush" Color="{StaticResource Ink}"/>
-        <SolidColorBrush x:Key="NavyBrush" Color="{StaticResource Navy}"/>
-        <SolidColorBrush x:Key="TealBrush" Color="{StaticResource Teal}"/>
-        <SolidColorBrush x:Key="PaperBrush" Color="{StaticResource Paper}"/>
+        <SolidColorBrush x:Key="InkBrush" Color="#E5EDF2"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#9DAFBA"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#1B2A36"/>
+        <SolidColorBrush x:Key="RaisedBrush" Color="#233441"/>
+        <SolidColorBrush x:Key="OutlineBrush" Color="#354A57"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#42C6B3"/>
+        <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+        </Style>
+        <Style TargetType="{x:Type TextBox}">
+            <Setter Property="Background" Value="{StaticResource RaisedBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource OutlineBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+        </Style>
+        <Style TargetType="{x:Type PasswordBox}">
+            <Setter Property="Background" Value="{StaticResource RaisedBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource OutlineBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+        </Style>
+        <Style TargetType="{x:Type ComboBox}">
+            <Setter Property="Background" Value="{StaticResource RaisedBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource OutlineBrush}"/>
+            <Setter Property="Padding" Value="8,5"/>
+        </Style>
+        <Style TargetType="{x:Type ComboBoxItem}">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="Padding" Value="8,5"/>
+        </Style>
+        <Style TargetType="{x:Type ListBox}">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource OutlineBrush}"/>
+        </Style>
+        <Style TargetType="{x:Type ListBoxItem}">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
     </Application.Resources>
 </Application>

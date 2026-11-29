@@ -13,6 +13,8 @@ public sealed class AdminWindow : Window
     private readonly DataGrid _users = Ui.Grid();
     private readonly DataGrid _categories = Ui.Grid();
     private readonly DataGrid _logs = Ui.Grid();
+    private readonly DataGrid _equipment = Ui.Grid();
+    private readonly TextBox _equipmentSearch = Ui.Input();
     private readonly TextBox _logSearch = Ui.Input();
 
     public AdminWindow(int userId, string name, bool admin)
@@ -26,28 +28,57 @@ public sealed class AdminWindow : Window
         var footer = new StackPanel(); Ui.Footer(footer, name); DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         var content = new StackPanel();
         Ui.Header(content, "Администрирование", "Главная / Администрирование", name, Home);
-        var tabs = new TabControl { FontSize = 14, Height = 520 };
+        var tabs = new TabControl { FontSize = 14, Height = 520, Background = Ui.Surface, BorderBrush = Ui.Outline };
+        var tabStyle = new Style(typeof(TabItem));
+        tabStyle.Setters.Add(new Setter(Control.BackgroundProperty, Ui.Raised));
+        tabStyle.Setters.Add(new Setter(Control.ForegroundProperty, Ui.Ink));
+        tabStyle.Setters.Add(new Setter(Control.BorderBrushProperty, Ui.Outline));
+        tabStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(12, 7, 12, 7)));
+        var selectedTab = new Trigger { Property = TabItem.IsSelectedProperty, Value = true };
+        selectedTab.Setters.Add(new Setter(Control.BackgroundProperty, Ui.Teal));
+        selectedTab.Setters.Add(new Setter(Control.ForegroundProperty, new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(9, 35, 31))));
+        tabStyle.Triggers.Add(selectedTab);
+        tabs.ItemContainerStyle = tabStyle;
         var userTab = new TabItem { Header = "Пользователи" };
         var userPanel = new DockPanel { Margin = new Thickness(10) };
         var userButtons = new WrapPanel();
         userButtons.Children.Add(Ui.Button("＋ Создать пользователя", AddUser, true));
         userButtons.Children.Add(Ui.Button("Изменить", EditUser));
         userButtons.Children.Add(Ui.Button("Включить / отключить", ToggleUser));
-        DockPanel.SetDock(userButtons, Dock.Bottom); userPanel.Children.Add(userButtons); userPanel.Children.Add(_users); userTab.Content = userPanel;
+        DockPanel.SetDock(userButtons, Dock.Top); userPanel.Children.Add(userButtons); userPanel.Children.Add(_users); userTab.Content = userPanel;
         var categoryTab = new TabItem { Header = "Справочник категорий" };
         var categoryPanel = new DockPanel { Margin = new Thickness(10) };
         var categoryButtons = new WrapPanel();
         categoryButtons.Children.Add(Ui.Button("＋ Добавить категорию", AddCategory, true));
         categoryButtons.Children.Add(Ui.Button("Удалить категорию", DeleteCategory));
-        DockPanel.SetDock(categoryButtons, Dock.Bottom); categoryPanel.Children.Add(categoryButtons); categoryPanel.Children.Add(_categories); categoryTab.Content = categoryPanel;
+        DockPanel.SetDock(categoryButtons, Dock.Top); categoryPanel.Children.Add(categoryButtons); categoryPanel.Children.Add(_categories); categoryTab.Content = categoryPanel;
+        var equipmentTab = new TabItem { Header = "Оборудование" };
+        var equipmentPanel = new DockPanel { Margin = new Thickness(10) };
+        var equipmentButtons = new WrapPanel();
+        equipmentButtons.Children.Add(Ui.Button("＋ Добавить оборудование", AddEquipment, true));
+        equipmentButtons.Children.Add(Ui.Button("Изменить", EditEquipment));
+        equipmentButtons.Children.Add(Ui.Button("Удалить", DeleteEquipment));
+        DockPanel.SetDock(equipmentButtons, Dock.Top);
+        equipmentPanel.Children.Add(equipmentButtons);
+        var equipmentSearchRow = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+        var findEquipment = Ui.Button("Поиск", LoadEquipment, true);
+        DockPanel.SetDock(findEquipment, Dock.Right);
+        equipmentSearchRow.Children.Add(findEquipment);
+        equipmentSearchRow.Children.Add(_equipmentSearch);
+        DockPanel.SetDock(equipmentSearchRow, Dock.Top);
+        equipmentPanel.Children.Add(equipmentSearchRow);
+        equipmentPanel.Children.Add(_equipment);
+        equipmentTab.Content = equipmentPanel;
         var logTab = new TabItem { Header = "Журнал действий" };
         var logPanel = new DockPanel { Margin = new Thickness(10) };
         var find = Ui.Button("Фильтр", LoadLogs, true); DockPanel.SetDock(find, Dock.Right);
         var searchRow = new DockPanel { Margin = new Thickness(0, 0, 0, 8) }; searchRow.Children.Add(find); searchRow.Children.Add(_logSearch);
         DockPanel.SetDock(searchRow, Dock.Top); logPanel.Children.Add(searchRow); logPanel.Children.Add(_logs); logTab.Content = logPanel;
-        tabs.Items.Add(userTab); tabs.Items.Add(categoryTab); tabs.Items.Add(logTab); content.Children.Add(tabs); root.Children.Add(content); Content = root;
+        tabs.Items.Add(userTab); tabs.Items.Add(categoryTab); tabs.Items.Add(equipmentTab); tabs.Items.Add(logTab); content.Children.Add(tabs); root.Children.Add(content); Content = root;
         _logSearch.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) LoadLogs(); };
-        LoadUsers(); LoadCategories(); LoadLogs();
+        _equipmentSearch.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) LoadEquipment(); };
+        _equipmentSearch.TextChanged += (_, _) => LoadEquipment();
+        LoadUsers(); LoadCategories(); LoadEquipment(); LoadLogs();
     }
 
     private void LoadUsers()
@@ -129,6 +160,95 @@ public sealed class AdminWindow : Window
         if (MessageBox.Show($"Удалить категорию «{row["Категория"]}»?", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         using var db = Database.Open(); Database.Execute(db, "DELETE FROM categories WHERE id=$id", ("$id", Convert.ToInt32(row["ID"])));
         Database.Log(db, _userId, "Удаление категории", row["Категория"].ToString()!); LoadCategories();
+    }
+    private void LoadEquipment()
+    {
+        using var db = Database.Open(); using var cmd = db.CreateCommand();
+        cmd.CommandText = """
+            SELECT e.id AS ID,e.inventory_no AS Инвентарный_номер,e.name AS Оборудование,c.name AS Категория,
+            e.owner AS Клиент,e.phone AS Телефон,e.received_at AS Принято,e.status AS Состояние,e.notes AS Примечание
+            FROM equipment e JOIN categories c ON c.id=e.category_id
+            WHERE e.inventory_no LIKE $q OR e.name LIKE $prefix OR e.owner LIKE $q OR e.phone LIKE $q
+            ORDER BY e.id DESC
+            """;
+        cmd.Parameters.AddWithValue("$q", "%" + _equipmentSearch.Text.Trim() + "%");
+        cmd.Parameters.AddWithValue("$prefix", _equipmentSearch.Text.Trim() + "%");
+        var table = new DataTable(); using var reader = cmd.ExecuteReader(); table.Load(reader); _equipment.ItemsSource = table.DefaultView;
+    }
+    private void AddEquipment()
+    {
+        var form = FormDialog.Show(this, "Новое оборудование",
+            new("inventory", "Инвентарный номер"), new("name", "Наименование"),
+            new("category", "Категория", "Ноутбук", EquipmentCategories()),
+            new("owner", "Клиент"), new("phone", "Телефон"),
+            new("date", "Дата приёма", DateTime.Today.ToString("yyyy-MM-dd")),
+            new("status", "Состояние", "На складе", ["На складе", "В ремонте", "Готово", "Выдано"]),
+            new("notes", "Примечание"));
+        if (form is null || !ValidAdminEquipment(form)) return;
+        try
+        {
+            using var db = Database.Open();
+            Database.Execute(db, "INSERT INTO equipment(inventory_no,name,category_id,owner,phone,received_at,status,notes) VALUES($i,$n,(SELECT id FROM categories WHERE name=$c),$o,$p,$d,$s,$x)",
+                ("$i", form["inventory"]), ("$n", form["name"]), ("$c", form["category"]), ("$o", form["owner"]),
+                ("$p", form["phone"]), ("$d", form["date"]), ("$s", form["status"]), ("$x", form["notes"]));
+            Database.Log(db, _userId, "Добавление оборудования", form["inventory"]);
+            LoadEquipment(); LoadCategories();
+        }
+        catch (Exception ex) { MessageBox.Show("Не удалось сохранить: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+    private void EditEquipment()
+    {
+        if (_equipment.SelectedItem is not DataRowView row) { MessageBox.Show("Выберите оборудование."); return; }
+        var form = FormDialog.Show(this, "Изменить оборудование",
+            new("inventory", "Инвентарный номер", row["Инвентарный_номер"].ToString()!),
+            new("name", "Наименование", row["Оборудование"].ToString()!),
+            new("category", "Категория", row["Категория"].ToString()!, EquipmentCategories()),
+            new("owner", "Клиент", row["Клиент"].ToString()!), new("phone", "Телефон", row["Телефон"].ToString()!),
+            new("date", "Дата приёма", row["Принято"].ToString()!),
+            new("status", "Состояние", row["Состояние"].ToString()!, ["На складе", "В ремонте", "Готово", "Выдано"]),
+            new("notes", "Примечание", row["Примечание"].ToString()!));
+        if (form is null || !ValidAdminEquipment(form)) return;
+        try
+        {
+            using var db = Database.Open();
+            Database.Execute(db, """
+                UPDATE equipment SET inventory_no=$i,name=$n,category_id=(SELECT id FROM categories WHERE name=$c),
+                owner=$o,phone=$p,received_at=$d,status=$s,notes=$x WHERE id=$id
+                """, ("$i", form["inventory"]), ("$n", form["name"]), ("$c", form["category"]),
+                ("$o", form["owner"]), ("$p", form["phone"]), ("$d", form["date"]), ("$s", form["status"]),
+                ("$x", form["notes"]), ("$id", Convert.ToInt32(row["ID"])));
+            Database.Log(db, _userId, "Изменение оборудования", form["inventory"]); LoadEquipment();
+        }
+        catch (Exception ex) { MessageBox.Show("Не удалось изменить запись: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+    private void DeleteEquipment()
+    {
+        if (_equipment.SelectedItem is not DataRowView row) { MessageBox.Show("Выберите оборудование."); return; }
+        if (MessageBox.Show($"Удалить «{row["Оборудование"]}»? Связанное заявками оборудование удалить нельзя.", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try
+        {
+            using var db = Database.Open();
+            Database.Execute(db, "DELETE FROM equipment WHERE id=$id", ("$id", Convert.ToInt32(row["ID"])));
+            Database.Log(db, _userId, "Удаление оборудования", row["Инвентарный_номер"].ToString()!);
+            LoadEquipment(); LoadCategories();
+        }
+        catch (Exception ex) { MessageBox.Show("Нельзя удалить: оборудование связано с заявками.\n" + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+    private static string[] EquipmentCategories()
+    {
+        using var db = Database.Open(); using var cmd = db.CreateCommand();
+        cmd.CommandText = "SELECT name FROM categories ORDER BY name";
+        using var reader = cmd.ExecuteReader(); var values = new List<string>();
+        while (reader.Read()) values.Add(reader.GetString(0));
+        return values.ToArray();
+    }
+    private static bool ValidAdminEquipment(Dictionary<string, string> d)
+    {
+        if (d["inventory"].Length is < 2 or > 40 || d["name"].Length is < 2 or > 120 || d["owner"].Length is < 2 or > 100)
+        { MessageBox.Show("Инвентарный номер, наименование или имя клиента заполнены некорректно."); return false; }
+        if (d["phone"].Length > 30 || d["notes"].Length > 500 || !DateTime.TryParse(d["date"], out _))
+        { MessageBox.Show("Проверьте телефон (до 30 символов), примечание (до 500) и дату."); return false; }
+        return true;
     }
     private void LoadLogs()
     {

@@ -12,7 +12,6 @@ public partial class LoginWindow : Window
     {
         InitializeComponent();
         SignInButton.Background = Ui.Teal;
-        SignInButton.Foreground = System.Windows.Media.Brushes.White;
         SignInButton.BorderThickness = new Thickness(0);
         Ui.AnimateButton(SignInButton);
         Ui.FadeIn(this);

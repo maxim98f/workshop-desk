@@ -31,6 +31,7 @@ public abstract class DataScreen : Window
         var find = Ui.Button("Поиск", Reload, true); DockPanel.SetDock(find, Dock.Right); searchRow.Children.Add(find);
         SearchBox.ToolTip = "Введите фрагмент для фильтрации; нажмите Enter";
         SearchBox.KeyDown += (_, e) => { if (e.Key == Key.Enter) Reload(); };
+        SearchBox.TextChanged += (_, _) => Reload();
         searchRow.Children.Add(SearchBox); PageContent.Children.Add(searchRow);
         Table.Height = 430;
         PageContent.Children.Add(Table);
@@ -42,7 +43,7 @@ public abstract class DataScreen : Window
     {
         var actions = new WrapPanel { Margin = new Thickness(0, 4, 0, 4) };
         foreach (var button in buttons) actions.Children.Add(button);
-        PageContent.Children.Insert(Math.Max(0, PageContent.Children.Count - 1), actions);
+        PageContent.Children.Insert(1, actions);
     }
     protected void Bind(DataTable data) => Table.ItemsSource = data.DefaultView;
     protected abstract void Reload();

@@ -10,15 +10,21 @@ public sealed class RequestsWindow : DataScreen
 {
     public RequestsWindow(int userId, string userName, bool admin) : base(userId, userName, admin, "Заявки на ремонт", "Главная / Заявки")
     {
-        AddActions(Ui.Button("＋ Новая заявка", Add, true), Ui.Button("Изменить выбранную", Edit), Ui.Button("Удалить выбранную", Delete));
+        if (admin) throw new UnauthorizedAccessException("Доступ к заявкам разрешён только мастеру.");
+        AddActions(
+            Ui.Button("＋ Новая заявка", Add, true),
+            Ui.Button("Изменить стадию", ChangeStatus),
+            Ui.Button("Изменить выбранную", Edit),
+            Ui.Button("Удалить выбранную", Delete));
         Reload();
+        Table.FrozenColumnCount = 2;
     }
     protected override void Reload()
     {
         using var db = Database.Open(); using var cmd = db.CreateCommand();
         cmd.CommandText = """
-            SELECT r.id AS №,e.inventory_no AS Инвентарный_номер,e.name AS Оборудование,
-            r.description AS Неисправность,r.status AS Статус,r.priority AS Приоритет,
+            SELECT r.id AS №,r.status AS Стадия,e.inventory_no AS Инвентарный_номер,
+            e.name AS Оборудование,r.description AS Неисправность,r.priority AS Приоритет,
             COALESCE(u.full_name,'Не назначен') AS Мастер,r.created_at AS Создана,
             COALESCE(r.completed_at,'') AS Завершена,r.cost AS Стоимость
             FROM repair_requests r JOIN equipment e ON e.id=r.equipment_id
@@ -52,7 +58,7 @@ public sealed class RequestsWindow : DataScreen
     private void Edit()
     {
         if (Table.SelectedItem is not DataRowView row) { MessageBox.Show("Выберите заявку."); return; }
-        var current = row["Статус"].ToString()!;
+        var current = row["Стадия"].ToString()!;
         var form = FormDialog.Show(this, "Изменить заявку",
             new("description", "Описание неисправности", row["Неисправность"].ToString()!),
             new("status", "Статус", current, ["Новая", "В работе", "Ожидает запчасть", "Готова", "Закрыта"]),
@@ -69,6 +75,24 @@ public sealed class RequestsWindow : DataScreen
             Database.Log(db, UserId, "Изменение заявки", $"№{row["№"]}: {form["status"]}"); Reload();
         }
         catch (Exception ex) { MessageBox.Show("Не удалось изменить заявку: " + ex.Message); }
+    }
+    private void ChangeStatus()
+    {
+        if (Table.SelectedItem is not DataRowView row) { MessageBox.Show("Выберите заявку."); return; }
+        var current = row["Стадия"].ToString()!;
+        var form = FormDialog.Show(this, $"Стадия заявки №{row["№"]}",
+            new FieldSpec("status", "Стадия ремонта", current, ["Новая", "В работе", "Ожидает запчасть", "Готова", "Закрыта"]));
+        if (form is null) return;
+        try
+        {
+            using var db = Database.Open();
+            var completed = form["status"] is "Готова" or "Закрыта" ? DateTime.Today.ToString("yyyy-MM-dd") : null;
+            Database.Execute(db, "UPDATE repair_requests SET status=$s,completed_at=$t WHERE id=$id",
+                ("$s", form["status"]), ("$t", completed), ("$id", Convert.ToInt32(row["№"])));
+            Database.Log(db, UserId, "Изменение стадии заявки", $"№{row["№"]}: {current} -> {form["status"]}");
+            Reload();
+        }
+        catch (Exception ex) { MessageBox.Show("Не удалось изменить стадию заявки: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
     private void Delete()
     {

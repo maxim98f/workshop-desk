@@ -27,13 +27,13 @@ public sealed class ReportsWindow : Window
         var footer = new StackPanel(); Ui.Footer(footer, name); DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         var content = new StackPanel();
         Ui.Header(content, "Отчёты и резервное копирование", "Главная / Отчёты", name, Home);
-        content.Children.Add(Ui.Text("Сформируйте таблицу для просмотра, выгрузите её в CSV или сохраните резервную копию базы SQLite.", 13, false, Brushes.Gray));
-        var actions = new WrapPanel { Margin = new Thickness(0, 12, 0, 8) };
+        var actions = new WrapPanel { Margin = new Thickness(0, 4, 0, 8) };
         actions.Children.Add(Ui.Button("Отчёт: оборудование", () => ShowReport(EquipmentReport()), true));
         actions.Children.Add(Ui.Button("Отчёт: заявки по статусам", () => ShowReport(RequestReport())));
         actions.Children.Add(Ui.Button("Экспорт текущего отчёта в CSV", ExportCsv));
         actions.Children.Add(Ui.Button("Создать резервную копию БД", BackupDatabase));
         content.Children.Add(actions);
+        content.Children.Add(Ui.Text("Сформируйте таблицу для просмотра, выгрузите её в CSV или сохраните резервную копию базы SQLite.", 13, false, Ui.Muted));
         _preview.Height = 430;
         content.Children.Add(_preview); root.Children.Add(content); Content = root;
         ShowReport(EquipmentReport());

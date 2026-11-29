@@ -22,10 +22,11 @@ public sealed class EquipmentWindow : DataScreen
             SELECT e.id AS ID,e.inventory_no AS Инвентарный_номер,e.name AS Оборудование,c.name AS Категория,
             e.owner AS Клиент,e.phone AS Телефон,e.received_at AS Принято,e.status AS Состояние,e.notes AS Примечание
             FROM equipment e JOIN categories c ON c.id=e.category_id
-            WHERE e.inventory_no LIKE $q OR e.name LIKE $q OR e.owner LIKE $q OR e.phone LIKE $q OR c.name LIKE $q
+            WHERE e.inventory_no LIKE $q OR e.name LIKE $prefix OR e.owner LIKE $q OR e.phone LIKE $q
             ORDER BY e.id DESC
             """;
         cmd.Parameters.AddWithValue("$q", "%" + SearchTerm + "%");
+        cmd.Parameters.AddWithValue("$prefix", SearchTerm + "%");
         var table = new DataTable(); using var reader = cmd.ExecuteReader(); table.Load(reader); Bind(table);
     }
     private void Add()
