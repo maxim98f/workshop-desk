@@ -18,6 +18,10 @@ public partial class LoginWindow : Window
         LoginInput.Focus();
     }
 
+    private void LoginInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) SignIn();
+    }
     private void PasswordInput_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter) SignIn();
