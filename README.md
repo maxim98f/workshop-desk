@@ -61,10 +61,10 @@ git log --oneline --graph --decorate --all
 git revert <commit-hash>
 ```
 
-Проект опубликован на GitHub: https://github.com/soloma86/workshop-desk
+Проект опубликован на GitHub: https://github.com/maxim98f/workshop-desk
 
 ```powershell
-git clone https://github.com/soloma86/workshop-desk.git
+git clone https://github.com/maxim98f/workshop-desk.git
 git switch feature/demo
 ```
 
