@@ -61,10 +61,11 @@ git log --oneline --graph --decorate --all
 git revert <commit-hash>
 ```
 
-Чтобы опубликовать на GitHub, создайте пустой репозиторий в своём аккаунте и привяжите его:
+Проект опубликован на GitHub: https://github.com/soloma86/workshop-desk
 
 ```powershell
-git remote add origin https://github.com/<ваш-логин>/<имя-репозитория>.git
-git push -u origin main
-git push -u origin feature/demo
+git clone https://github.com/soloma86/workshop-desk.git
+git switch feature/demo
 ```
+
+Ветка `feature/demo` создана для демонстрации работы с ветками: она содержит это изменение и хранит историю отдельно от `main`.
